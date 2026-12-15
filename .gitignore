@@ -1,0 +1,8 @@
+# MATLAB autosave and workspace files
+*.asv
+*.mat
+*.mex*
+
+# OS metadata
+.DS_Store
+Thumbs.db
