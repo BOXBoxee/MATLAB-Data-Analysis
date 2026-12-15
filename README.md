@@ -43,7 +43,6 @@ run('main_aero_pipeline.m')
 
 ### Sample Console Output
 
-```text
 ====================================================================
   AERONAUTICAL TELEMETRY & STATISTICAL ANALYSIS PIPELINE
 ====================================================================
@@ -68,7 +67,7 @@ Standardized Sensitivity -> C_D0: -0.856 | Oswald e: +0.507
 1st Torsion Mode :  38.20 Hz | Peak: 0.021 g | -3 dB BW: 0.205 Hz | Damping (zeta): 0.0027
 
 ```
-```markdown
+
 ### Diagnostic Results Summary
 
 | Analysis Module | Key Metric | Output Value | Engineering Interpretation |
@@ -101,7 +100,7 @@ Standardized Sensitivity -> C_D0: -0.856 | Oswald e: +0.507
 
 ### Repository Structure
 
-```text
+```
 MATLAB-Data-Analysis/
 ├── README.md
 ├── LICENSE
