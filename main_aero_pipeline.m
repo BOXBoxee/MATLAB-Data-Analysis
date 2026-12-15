@@ -3,6 +3,7 @@
 % polar uncertainty analysis, structural FFT modal diagnostics, and PNG export.
 
 clear; clc; close all;
+addpath(fileparts(mfilename('fullpath')));
 fprintf('====================================================================\n');
 fprintf('  AERONAUTICAL TELEMETRY & STATISTICAL ANALYSIS PIPELINE\n');
 fprintf('====================================================================\n\n');
@@ -44,6 +45,10 @@ run(fullfile('scripts', 'structural_fft_modal_analysis.m'));
 %% 4. Multi-Panel Diagnostic Dashboard & High-DPI Export
 figDashboard = figure('Name', 'Aeronautical Statistical & Spectral Dashboard', ...
     'Color', 'w', 'Position', [80, 80, 1320, 780]);
+try
+    theme(figDashboard, "light");
+catch
+end
 tl = tiledlayout(2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 title(tl, 'Aeronautical Telemetry, Uncertainty & Modal Analysis Suite', ...
     'FontWeight', 'bold', 'FontSize', 14);
