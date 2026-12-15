@@ -31,3 +31,5 @@ A modular, zero-dependency MATLAB codebase applying parametric and non-parametri
 ```matlab
 % Execute the master diagnostic pipeline in MATLAB or MATLAB Online
 run('main_aero_pipeline.m')
+
+![Aeronautical Statistical & Spectral Dashboard](aero_diagnostic_dashboard.png)
