@@ -40,6 +40,28 @@ run('main_aero_pipeline.m')
 ![Aeronautical Statistical & Spectral Dashboard](aero_diagnostic_dashboard.png)
 
 ---
+
+### Diagnostic Results Summary
+
+| Analysis Module | Key Metric | Output Value | Engineering Interpretation |
+| :--- | :--- | :--- | :--- |
+| **Telemetry Conditioning** | Outliers Rejected | 5 of 901 samples | Hampel MAD filter removed pitot-static and barometric spikes without distorting climb trends |
+| **Airspeed OLS Regression** | Acceleration / Fit | `0.1383 m/s²` ($R^2 = 0.987$) | Strong linear airspeed climb profile across the 90-second flight window |
+| **Monte Carlo Drag Polar** | $(L/D)_{\max}$ (Mean ± SD) | `14.99 ± 0.80` ($C_{L,\text{opt}} = 0.73$) | Parasitic drag $C_{D0}$ (`-0.851`) impacts efficiency 1.6x more than Oswald efficiency $e$ (`+0.523`) |
+| **Modal FFT (1st Bending)** | Natural Freq / Damping | `14.50 Hz` ($\zeta = 0.0047$) | Isolated primary wing-spar bending peak (`0.124 g`) with `-3 dB` bandwidth of `0.136 Hz` |
+| **Modal FFT (1st Torsion)** | Natural Freq / Damping | `38.20 Hz` ($\zeta = 0.0027$) | Separated torsional mode (`0.021 g`) cleanly from the steady `62.0 Hz` propulsion harmonic |
+
+---
+
+### Key Engineering Takeaways
+
+- **Robust Statistics Outperform Mean-Based Filtering on Sensor Glitches:** Standard moving averages smear large pitot-static spikes across neighboring timestamps. Combining a sliding Hampel Median Absolute Deviation (MAD) filter with shape-preserving cubic interpolation (`pchip`) eliminated artificial telemetry jumps while preserving true velocity gradients.
+- **Surface Finish Controls Aerodynamic Efficiency More Than Span Efficiency:** Standardized sensitivity regression across 10,000 Monte Carlo trials showed that manufacturing scatter in zero-lift drag ($C_{D0}$) drives substantially more variance in $(L/D)_{\max}$ than variations in Oswald span efficiency ($e$), highlighting why surface smoothness is critical in small-scale airframe fabrication.
+- **Spectral Leakage Masks Lightly Damped Structural Modes Without Windowing:** Applying a Hann window with coherent amplitude correction and linear `-3 dB` half-power interpolation allowed accurate damping ratio ($\zeta$) estimation for transient bending and torsion modes even in the presence of a stronger continuous propulsion frequency.
+- **Zero-Dependency Modular Design:** Structuring the codebase into object-oriented `+aero` namespace packages and standalone scripts made the pipeline portable across both desktop MATLAB and MATLAB Online without requiring paid add-on toolboxes.
+
+---
+
 ### Repository Structure
 
 ```text
