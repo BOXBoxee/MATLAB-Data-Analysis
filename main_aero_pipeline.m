@@ -1,32 +1,37 @@
 %% Master Aeronautical Telemetry & Statistical Modeling Pipeline
-% Orchestrates telemetry conditioning, OLS regression, Monte Carlo drag
-% polar uncertainty analysis, structural FFT modal diagnostics, and PNG export.
+% Orchestrates CSV flight-log ingestion, telemetry conditioning, OLS regression,
+% Monte Carlo drag polar analysis, structural FFT diagnostics, and PNG export.
 
 clear; clc; close all;
-addpath(fileparts(mfilename('fullpath')));
+repoRoot = fileparts(mfilename('fullpath'));
+addpath(repoRoot);
+
 fprintf('====================================================================\n');
 fprintf('  AERONAUTICAL TELEMETRY & STATISTICAL ANALYSIS PIPELINE\n');
 fprintf('====================================================================\n\n');
 
-%% 1. Generate & Condition Flight Telemetry
-rng(42);
-t = (0:0.1:90)';
-true_V = 38 + 0.14 .* t;
-true_H = 450 + 3.2 .* t - 0.012 .* (t .^ 2);
+%% 1. Load & Condition Flight Telemetry (CSV Log or Synthetic Fallback)
+csvFile = fullfile(repoRoot, 'data', 'flight_telemetry_log.csv');
 
-raw_V = true_V + 1.1 .* randn(size(t));
-raw_H = true_H + 2.4 .* randn(size(t));
+if isfile(csvFile)
+    tp = aero.TelemetryProcessor.fromCSV(csvFile);
+    fprintf('Loaded external flight log: %s\n', csvFile);
+else
+    rng(42);
+    t = (0:0.1:90)';
+    raw_V = (38 + 0.14 .* t) + 1.1 .* randn(size(t));
+    raw_H = (450 + 3.2 .* t - 0.012 .* (t .^ 2)) + 2.4 .* randn(size(t));
+    raw_V([95, 310, 640]) = [64.0, 14.5, 71.2];
+    raw_H([180, 520])     = [890.0, 110.0];
+    tp = aero.TelemetryProcessor(t, raw_V, raw_H);
+    fprintf('CSV log not found; running built-in synthetic telemetry benchmark.\n');
+end
 
-% Inject pitot-static & barometric telemetry glitches
-raw_V([95, 310, 640]) = [64.0, 14.5, 71.2];
-raw_H([180, 520])     = [890.0, 110.0];
-
-tp = aero.TelemetryProcessor(t, raw_V, raw_H);
-tp.conditionSignals(1.5, 3.0);
+tp.conditionSignals(5.0, 3.0);
 [qDyn, machNum, climbRate] = tp.deriveAeroStates();
 
 fprintf('Conditioned %d samples @ %.1f Hz | Rejected %d telemetry outliers.\n\n', ...
-    numel(t), tp.SampleRateHz, tp.OutlierCount);
+    numel(tp.Time), tp.SampleRateHz, tp.OutlierCount);
 
 %% 2. Statistical Summary & OLS Regression
 aero.StatisticalReporter.describe(tp.CleanAirspeed, "Airspeed (m/s)");
@@ -39,8 +44,8 @@ fprintf('\nAirspeed OLS Trend -> Slope: %.4f m/s^2 | R^2: %.4f | Adj-R^2: %.4f |
     regV.Slope, regV.R2, regV.AdjR2, regV.FStat, regV.DurbinWatson);
 
 %% 3. Run Monte Carlo Drag Polar & Structural FFT Modules
-run(fullfile('scripts', 'monte_carlo_drag_polar.m'));
-run(fullfile('scripts', 'structural_fft_modal_analysis.m'));
+run(fullfile(repoRoot, 'scripts', 'monte_carlo_drag_polar.m'));
+run(fullfile(repoRoot, 'scripts', 'structural_fft_modal_analysis.m'));
 
 %% 4. Multi-Panel Diagnostic Dashboard & High-DPI Export
 figDashboard = figure('Name', 'Aeronautical Statistical & Spectral Dashboard', ...
@@ -49,6 +54,7 @@ try
     theme(figDashboard, "light");
 catch
 end
+
 tl = tiledlayout(2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 title(tl, 'Aeronautical Telemetry, Uncertainty & Modal Analysis Suite', ...
     'FontWeight', 'bold', 'FontSize', 14);
@@ -59,45 +65,52 @@ plot(tp.Time, tp.RawAirspeed, '.', 'Color', [0.75 0.75 0.75], 'DisplayName', 'Ra
 plot(tp.Time, tp.CleanAirspeed, 'Color', [0 0.45 0.74], 'LineWidth', 1.6, 'DisplayName', 'Hampel + PCHIP Filtered');
 plot(tp.Time, regV.Fitted, '--', 'Color', [0.85 0.33 0.1], 'LineWidth', 1.5, ...
     'DisplayName', sprintf('OLS Fit (R^2 = %.3f)', regV.R2));
-xlabel('Time (s)'); ylabel('True Airspeed (m/s)');
 title('1. Pitot-Static Telemetry Conditioning & OLS Regression');
-legend('Location', 'northwest'); grid on;
+xlabel('Time (s)');
+ylabel('True Airspeed (m/s)');
+ylim([floor(min(tp.RawAirspeed) * 0.85), ceil(max(tp.RawAirspeed) * 1.1)]);
+grid on;
+legend('Location', 'northwest');
 
-% Panel 2: Dynamic Pressure & Climb Rate Dual-Axis
+% Panel 2: Derived ISA Troposphere Aerodynamic States
 nexttile;
 yyaxis left;
-plot(tp.Time, qDyn, 'LineWidth', 1.5);
+plot(tp.Time, qDyn, 'Color', [0 0.45 0.74], 'LineWidth', 1.4);
 ylabel('Dynamic Pressure q (Pa)');
+ylim([floor(min(qDyn) * 0.9), ceil(max(qDyn) * 1.1)]);
+
 yyaxis right;
-plot(tp.Time, climbRate, '--', 'LineWidth', 1.4);
+plot(tp.Time, climbRate, '--', 'Color', [0.85 0.33 0.1], 'LineWidth', 1.2);
 ylabel('Climb Rate (m/s)');
-xlabel('Time (s)');
+ylim([floor(min(climbRate) - 2), ceil(max(climbRate) + 2)]);
+
 title('2. Derived Aerodynamic States (ISA Troposphere Model)');
+xlabel('Time (s)');
 grid on;
 
-% Panel 3: Monte Carlo Drag Polar 90% Confidence Envelope
+% Panel 3: Monte Carlo L/D Uncertainty Envelope
 nexttile;
-fill([CL_grid, fliplr(CL_grid)], [LD_p05, fliplr(LD_p95)], [0.2 0.6 0.85], ...
-    'FaceAlpha', 0.25, 'EdgeColor', 'none', 'DisplayName', '5th-95th Percentile Envelope'); hold on;
-plot(CL_grid, LD_p50, 'Color', [0 0.35 0.65], 'LineWidth', 1.8, 'DisplayName', 'Median L/D Polar');
-xlabel('Lift Coefficient C_L'); ylabel('Aerodynamic Efficiency (L/D)');
-title(sprintf('3. Monte Carlo L/D Envelope (N = %d, Median Max = %.1f)', N, max(LD_p50)));
-legend('Location', 'southeast'); grid on;
+fill([CL_grid; flipud(CL_grid)], [LD_p05; flipud(LD_p95)], [0 0.45 0.74], ...
+    'FaceAlpha', 0.2, 'EdgeColor', 'none', 'DisplayName', '5th-95th Percentile Envelope'); hold on;
+plot(CL_grid, LD_p50, 'Color', [0 0.45 0.74], 'LineWidth', 1.8, 'DisplayName', 'Median L/D Polar');
+title(sprintf('3. Monte Carlo L/D Envelope (N = %d, Median Max = %.1f)', N_mc, median(LD_max_samples)));
+xlabel('Lift Coefficient C_L');
+ylabel('Aerodynamic Efficiency (L/D)');
+xlim([0 1.4]);
+ylim([0 18]);
+grid on;
+legend('Location', 'southeast');
 
-% Panel 4: Wing Spar Structural FFT Spectrum
+% Panel 4: Structural Wing Spar Modal FFT
 nexttile;
-plot(freq_hz, P1, 'Color', [0.15 0.5 0.25], 'LineWidth', 1.3); hold on;
+plot(freq_hz, P1, 'Color', [0.18 0.55 0.24], 'LineWidth', 1.2); hold on;
 plot([fn_bending, fn_torsion], [amp_bending, amp_torsion], 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
-xlim([0 85]);
-xlabel('Frequency (Hz)'); ylabel('Single-Sided Amplitude |P1(f)| (g)');
 title(sprintf('4. Wing Spar Modal FFT (Bending: %.1f Hz, Torsion: %.1f Hz)', fn_bending, fn_torsion));
+xlabel('Frequency (Hz)');
+ylabel('Single-Sided Amplitude |P1(f)| (g)');
+xlim([0 85]);
+ylim([0 0.3]);
 grid on;
 
-% Export publication-grade PNG dashboard
-outFile = 'aero_diagnostic_dashboard.png';
-try
-    exportgraphics(figDashboard, outFile, 'Resolution', 200);
-catch
-    print(figDashboard, outFile, '-dpng', '-r200');
-end
-fprintf('\nSaved diagnostic dashboard figure to: %s\n', outFile);
+exportgraphics(figDashboard, fullfile(repoRoot, 'aero_diagnostic_dashboard.png'), 'Resolution', 200);
+fprintf('\nSaved diagnostic dashboard figure to: aero_diagnostic_dashboard.png\n');
