@@ -66,10 +66,12 @@ Standardized Sensitivity -> C_D0: -0.856 | Oswald e: +0.507
 === STRUCTURAL MODAL FFT DIAGNOSTICS ===
 1st Bending Mode :  14.50 Hz | Peak: 0.124 g | -3 dB BW: 0.136 Hz | Damping (zeta): 0.0047
 1st Torsion Mode :  38.20 Hz | Peak: 0.021 g | -3 dB BW: 0.205 Hz | Damping (zeta): 0.0027
-
 ```
-```markdown
+
+---
+
 ### Diagnostic Results Summary
+
 
 | Analysis Module | Key Metric | Output Value | Engineering Interpretation |
 | :--- | :--- | :--- | :--- |
@@ -78,6 +80,7 @@ Standardized Sensitivity -> C_D0: -0.856 | Oswald e: +0.507
 | **Monte Carlo Drag Polar** | $(L/D)_{\max}$ (Mean ± SD) | `14.99 ± 0.80` ($C_{L,\text{opt}} = 0.73$) | Parasitic drag $C_{D0}$ (`-0.851`) impacts efficiency 1.6x more than Oswald efficiency $e$ (`+0.523`) |
 | **Modal FFT (1st Bending)** | Natural Freq / Damping | `14.50 Hz` ($\zeta = 0.0047$) | Isolated primary wing-spar bending peak (`0.124 g`) with `-3 dB` bandwidth of `0.136 Hz` |
 | **Modal FFT (1st Torsion)** | Natural Freq / Damping | `38.20 Hz` ($\zeta = 0.0027$) | Separated torsional mode (`0.021 g`) cleanly from the steady `62.0 Hz` propulsion harmonic |
+
 
 ---
 
@@ -115,3 +118,4 @@ MATLAB-Data-Analysis/
 └── scripts/
     ├── monte_carlo_drag_polar.m
     └── structural_fft_modal_analysis.m
+```
