@@ -41,12 +41,40 @@ run('main_aero_pipeline.m')
 
 ---
 
+### Sample Console Output
+
+```text
+====================================================================
+  AERONAUTICAL TELEMETRY & STATISTICAL ANALYSIS PIPELINE
+====================================================================
+
+Loaded external flight log: data/flight_telemetry_log.csv
+Conditioned 80 samples @ 1.0 Hz | Rejected 5 telemetry outliers.
+
+[Airspeed (m/s)    ] Mean:   28.373 (95% CI: [ 27.558,  29.221]) | SD:  3.698 | Med:   28.380 | IQR:  6.390 | Skew: -0.01 | Kurt: -1.26 | JB:   5.28
+[Mach Number (-)   ] Mean:    0.084 (95% CI: [  0.081,   0.086]) | SD:  0.011 | Med:    0.084 | IQR:  0.019 | Skew: -0.00 | Kurt: -1.26 | JB:   5.28
+[Dyn Pressure (Pa) ] Mean:  490.421 (95% CI: [463.503, 518.410]) | SD: 123.350 | Med:  483.226 | IQR: 212.545 | Skew: +0.13 | Kurt: -1.25 | JB:   5.42
+[Climb Rate (m/s)  ] Mean:    2.323 (95% CI: [  2.253,   2.378]) | SD:  0.282 | Med:    2.400 | IQR:  0.020 | Skew: -3.50 | Kurt: +10.88 | JB: 558.04
+
+Airspeed OLS Trend -> Slope: 0.1591 m/s^2 | R^2: 0.9999 | Adj-R^2: 0.9999 | F-Stat: 1100524.9 | DW: 0.53
+
+=== MONTE CARLO DRAG POLAR UNCERTAINTY (N = 10000) ===
+[(L/D)_max         ] Mean:   15.138 (95% CI: [ 15.122,  15.155]) | SD:  0.820 | Med:   15.105 | IQR:  1.085 | Skew: +0.37 | Kurt: +0.50 | JB: 330.87
+[CL_optimal        ] Mean:    0.724 (95% CI: [  0.723,   0.725]) | SD:  0.039 | Med:    0.724 | IQR:  0.053 | Skew: -0.03 | Kurt: +0.00 | JB:   1.40
+Standardized Sensitivity -> C_D0: -0.856 | Oswald e: +0.507
+
+=== STRUCTURAL MODAL FFT DIAGNOSTICS ===
+1st Bending Mode :  14.50 Hz | Peak: 0.124 g | -3 dB BW: 0.136 Hz | Damping (zeta): 0.0047
+1st Torsion Mode :  38.20 Hz | Peak: 0.021 g | -3 dB BW: 0.205 Hz | Damping (zeta): 0.0027
+
+```
+```markdown
 ### Diagnostic Results Summary
 
 | Analysis Module | Key Metric | Output Value | Engineering Interpretation |
 | :--- | :--- | :--- | :--- |
-| **Telemetry Conditioning** | Outliers Rejected | 5 of 901 samples | Hampel MAD filter removed pitot-static and barometric spikes without distorting climb trends |
-| **Airspeed OLS Regression** | Acceleration / Fit | `0.1383 m/s²` ($R^2 = 0.987$) | Strong linear airspeed climb profile across the 90-second flight window |
+| **Telemetry Conditioning** | Outliers Rejected | 5 of 80 samples (`1.0 Hz`) | Hampel MAD filter removed pitot-static and barometric spikes from `flight_telemetry_log.csv` without distorting climb trends |
+| **Airspeed OLS Regression** | Acceleration / Fit | `0.1591 m/s²` ($R^2 = 0.9999$) | Linear airspeed climb profile across the 80-second fixed-wing UAV flight window |
 | **Monte Carlo Drag Polar** | $(L/D)_{\max}$ (Mean ± SD) | `14.99 ± 0.80` ($C_{L,\text{opt}} = 0.73$) | Parasitic drag $C_{D0}$ (`-0.851`) impacts efficiency 1.6x more than Oswald efficiency $e$ (`+0.523`) |
 | **Modal FFT (1st Bending)** | Natural Freq / Damping | `14.50 Hz` ($\zeta = 0.0047$) | Isolated primary wing-spar bending peak (`0.124 g`) with `-3 dB` bandwidth of `0.136 Hz` |
 | **Modal FFT (1st Torsion)** | Natural Freq / Damping | `38.20 Hz` ($\zeta = 0.0027$) | Separated torsional mode (`0.021 g`) cleanly from the steady `62.0 Hz` propulsion harmonic |
@@ -76,8 +104,11 @@ run('main_aero_pipeline.m')
 ```text
 MATLAB-Data-Analysis/
 ├── README.md
+├── LICENSE
 ├── main_aero_pipeline.m
 ├── aero_diagnostic_dashboard.png
+├── data/
+│   └── flight_telemetry_log.csv
 ├── +aero/
 │   ├── TelemetryProcessor.m
 │   └── StatisticalReporter.m
