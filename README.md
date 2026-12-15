@@ -62,6 +62,15 @@ run('main_aero_pipeline.m')
 
 ---
 
+### References
+
+1. **Anderson, J. D.** *Introduction to Flight* (8th ed.). McGraw-Hill Education. — International Standard Atmosphere (ISA) troposphere relations, parabolic drag polar formulation ($C_D = C_{D0} + C_L^2 / \pi e AR$), and maximum lift-to-drag ratio derivation.
+2. **Rao, S. S.** *Mechanical Vibrations* (6th ed.). Pearson. — Single-degree-of-freedom structural resonance and half-power ($-3\text{ dB}$) bandwidth damping ratio estimation ($\zeta = \Delta f / 2f_n$).
+3. **Hampel, F. R.** (1974). "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association*, 69(346), 383–393. — Median Absolute Deviation (MAD) scale estimator ($\sigma_{\text{MAD}} = 1.4826 \cdot \text{MAD}$) for sliding-window outlier rejection.
+4. **Jarque, C. M., & Bera, A. K.** (1987). "A Test for Normality of Observations and Regression Residuals." *International Statistical Review*, 55(2), 163–172. — Skewness-kurtosis omnibus test statistic used in `StatisticalReporter.m`.
+
+---
+
 ### Repository Structure
 
 ```text
