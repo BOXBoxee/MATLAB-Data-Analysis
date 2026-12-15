@@ -2,7 +2,6 @@
 % Evaluates sensitivity of (L/D)_max to manufacturing surface roughness
 % (C_D0) and induced drag factor (Oswald efficiency e) variations.
 
-clearvars -except figDashboard;
 rng(2026);
 
 N = 10000;                          % Monte Carlo sample count
