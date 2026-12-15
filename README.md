@@ -21,7 +21,7 @@ A modular, zero-dependency MATLAB codebase applying parametric and non-parametri
 ### Mathematical Framework
 
 1. **Hampel Outlier Detection:** Flags telemetry spikes exceeding $3\sigma_{\text{MAD}}$ within a sliding window, where $\sigma_{\text{MAD}} = 1.4826 \cdot \text{median}(\vert{}x_i - \tilde{x}\vert{})$.
-2. **Aerodynamic Drag Polar & Efficiency:** $C_D = C_{D0} + \frac{C_L^2}{\pi e AR}$ and $\left(\frac{L}{D}\right)_{\max} = \frac{1}{2\sqrt{k C_{D0}}}$.
+2. **Aerodynamic Drag Polar & Efficiency:** $`C_D = C_{D0} + \frac{C_L^2}{\pi e AR}`$ and $`\left(\frac{L}{D}\right)_{\max} = \frac{1}{2\sqrt{k C_{D0}}}`$
 3. **Half-Power Bandwidth Damping:** Estimates structural modal damping ratio $\zeta = \frac{f_2 - f_1}{2 f_n}$ across the $-3\text{ dB}$ ($1/\sqrt{2}$ peak amplitude) spectral bounds.
 
 ---
