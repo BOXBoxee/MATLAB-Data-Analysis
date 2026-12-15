@@ -40,11 +40,13 @@ run('main_aero_pipeline.m')
 ![Aeronautical Statistical & Spectral Dashboard](aero_diagnostic_dashboard.png)
 
 ---
-### Repository Architecture
+### Repository Structure
 
+```text
 MATLAB-Data-Analysis/
 ├── README.md
 ├── main_aero_pipeline.m
+├── aero_diagnostic_dashboard.png
 ├── +aero/
 │   ├── TelemetryProcessor.m
 │   └── StatisticalReporter.m
