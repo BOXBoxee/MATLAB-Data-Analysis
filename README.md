@@ -38,3 +38,16 @@ run('main_aero_pipeline.m')
 ### Diagnostic Dashboard
 
 ![Aeronautical Statistical & Spectral Dashboard](aero_diagnostic_dashboard.png)
+
+---
+### Repository Architecture
+
+MATLAB-Data-Analysis/
+├── README.md
+├── main_aero_pipeline.m
+├── +aero/
+│   ├── TelemetryProcessor.m
+│   └── StatisticalReporter.m
+└── scripts/
+    ├── monte_carlo_drag_polar.m
+    └── structural_fft_modal_analysis.m
