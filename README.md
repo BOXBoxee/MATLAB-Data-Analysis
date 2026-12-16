@@ -56,7 +56,7 @@ run('main_aero_pipeline.m')
 
 ---
 
-### Sample Console Output
+### Console Output
 
 ```text
 ====================================================================
@@ -99,7 +99,7 @@ Standardized Sensitivity -> C_D0: -0.856 | Oswald e: +0.507
 
 ---
 
-### Key Engineering Takeaways
+### Key Report
 
 - **Robust Statistics Outperform Mean-Based Filtering on Sensor Glitches:** Standard moving averages smear large pitot-static spikes across neighboring timestamps. Combining a sliding Hampel Median Absolute Deviation (MAD) filter with shape-preserving cubic interpolation (`pchip`) eliminated artificial telemetry jumps while preserving true velocity gradients.
 - **Surface Finish Controls Aerodynamic Efficiency More Than Span Efficiency:** Standardized sensitivity regression across 10,000 Monte Carlo trials showed that manufacturing scatter in zero-lift drag ($C_{D0}$) drives substantially more variance in $(L/D)_{\max}$ than variations in Oswald span efficiency ($e$), highlighting why surface smoothness is critical in small-scale airframe fabrication.
