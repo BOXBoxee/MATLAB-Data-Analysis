@@ -1,14 +1,12 @@
-# MATLAB Aeronautical Data Analysis & Statistical Modeling Suite
+# MATLAB Aeronautical Data Analysis
 
 ![MATLAB](https://img.shields.io/badge/MATLAB-R2023b%2B-0076A8?style=for-the-badge&logo=mathworks&logoColor=white)
 ![Domain](https://img.shields.io/badge/Domain-Aeronautical_Engineering-1F4E78?style=for-the-badge)
 ![Focus](https://img.shields.io/badge/Focus-Statistical_Analysis_%26_DSP-2E7D32?style=for-the-badge)
 
-A modular, zero-dependency MATLAB codebase applying parametric and non-parametric statistics, signal conditioning, Monte Carlo uncertainty quantification, and spectral modal analysis to aeronautical engineering datasets.
+I put this MATLAB project together to practice statistics, signal cleanup, Monte Carlo simulation, and vibration FFT analysis on aeronautical data while learning MATLAB. Everything runs with base MATLAB only, so no extra paid toolboxes are needed.
 
-
-### Repository Structure
----
+## What's Inside the Repo
 
 ```text
 MATLAB-Data-Analysis/
@@ -26,37 +24,30 @@ MATLAB-Data-Analysis/
     └── structural_fft_modal_analysis.m
 ```
 
-- **`main_aero_pipeline.m`** — End-to-end orchestration script executing telemetry conditioning, statistical reporting, Monte Carlo drag polar simulation, structural vibration FFT analysis, and high-DPI figure export.
-- **`+aero/TelemetryProcessor.m`** — Object-oriented signal processor implementing Hampel Median Absolute Deviation (MAD) spike rejection, shape-preserving piecewise cubic interpolation (`pchip`), moving-average smoothing, and International Standard Atmosphere (ISA) troposphere state derivation.
-- **`+aero/StatisticalReporter.m`** — Static statistical engine computing higher-order distribution moments (skewness, excess kurtosis), Jarque-Bera normality statistics, non-parametric bootstrap 95% confidence intervals, and ordinary least-squares (OLS) regression diagnostics ($R^2$, Adjusted $R^2$, RMSE, F-statistic, Durbin-Watson).
-- **`scripts/monte_carlo_drag_polar.m`** — 10,000-iteration Monte Carlo simulation quantifying the effect of parasitic drag ($C_{D0}$) and Oswald span efficiency ($e$) uncertainty on maximum lift-to-drag ratio $(L/D)_{\max}$.
-- **`scripts/structural_fft_modal_analysis.m`** — Hann-windowed Fast Fourier Transform (FFT) spectral analyzer identifying primary wing-spar bending and torsion natural frequencies and estimating modal damping ratios ($\zeta$) via the half-power bandwidth method.
+- **`main_aero_pipeline.m`**: Main script that runs everything from start to finish (cleaning the flight data, printing stats, running the Monte Carlo and FFT scripts, and saving the figure).
+- **`+aero/TelemetryProcessor.m`**: Cleans up sensor spikes with a Hampel Median Absolute Deviation (MAD) filter, fills gaps with `pchip`, smooths with a moving average, and calculates ISA troposphere states.
+- **`+aero/StatisticalReporter.m`**: Prints skewness, excess kurtosis, Jarque-Bera normality checks, bootstrap 95% confidence intervals, and OLS regression stats ($R^2$, Adjusted $R^2$, RMSE, F-stat, and Durbin-Watson).
+- **`scripts/monte_carlo_drag_polar.m`**: Runs 10,000 Monte Carlo trials to see how scatter in parasitic drag ($C_{D0}$) and Oswald efficiency ($e$) shifts $(L/D)_{\max}$.
+- **`scripts/structural_fft_modal_analysis.m`**: Uses a Hann-windowed FFT to pick out the first wing-spar bending and torsion natural frequencies and estimate damping ($\zeta$) with the half-power bandwidth method.
 
+## Math Used
 
-### Mathematical Framework
----
+1. **Hampel Outlier Check:** Flags spikes past $3\sigma_{\text{MAD}}$ inside a sliding window, where $\sigma_{\text{MAD}} = 1.4826 \cdot \text{median}(\vert{}x_i - \tilde{x}\vert{})$.
+2. **Drag Polar & Max Efficiency:** $`C_D = C_{D0} + \frac{C_L^2}{\pi e AR}`$ and $`\left(\frac{L}{D}\right)_{\max} = \frac{1}{2\sqrt{k C_{D0}}}`$
+3. **Half-Power Bandwidth Damping:** Estimates damping ratio $\zeta = \frac{f_2 - f_1}{2 f_n}$ across the $-3\text{ dB}$ ($1/\sqrt{2}$ peak amplitude) points.
 
-1. **Hampel Outlier Detection:** Flags telemetry spikes exceeding $3\sigma_{\text{MAD}}$ within a sliding window, where $\sigma_{\text{MAD}} = 1.4826 \cdot \text{median}(\vert{}x_i - \tilde{x}\vert{})$.
-2. **Aerodynamic Drag Polar & Efficiency:** $`C_D = C_{D0} + \frac{C_L^2}{\pi e AR}`$ and $`\left(\frac{L}{D}\right)_{\max} = \frac{1}{2\sqrt{k C_{D0}}}`$
-3. **Half-Power Bandwidth Damping:** Estimates structural modal damping ratio $\zeta = \frac{f_2 - f_1}{2 f_n}$ across the $-3\text{ dB}$ ($1/\sqrt{2}$ peak amplitude) spectral bounds.
-
-
-### Quick Start
----
+## How to Run It
 
 ```matlab
-% Execute the master diagnostic pipeline in MATLAB or MATLAB Online
+% Run the full script in MATLAB or MATLAB Online
 run('main_aero_pipeline.m')
 ```
 
-### Diagnostic Dashboard
----
+## Diagnostic Dashboard
 
 ![Aeronautical Statistical & Spectral Dashboard](aero_diagnostic_dashboard.png)
 
-
-### Console Output
----
+## Console Output
 
 ```text
 ====================================================================
@@ -83,37 +74,30 @@ Standardized Sensitivity -> C_D0: -0.856 | Oswald e: +0.507
 1st Torsion Mode :  38.20 Hz | Peak: 0.021 g | -3 dB BW: 0.205 Hz | Damping (zeta): 0.0027
 ```
 
+## Results Summary
 
-### Diagnostic Results Summary
----
-
-| Analysis Module | Key Metric | Output Value | Engineering Interpretation |
+| Part | Metric | Value | What It Means |
 | :--- | :--- | :--- | :--- |
-| **Telemetry Conditioning** | Outliers Rejected | 5 of 80 samples (`1.0 Hz`) | Hampel MAD filter removed pitot-static and barometric spikes from `flight_telemetry_log.csv` without distorting climb trends |
-| **Airspeed OLS Regression** | Acceleration / Fit | `0.1591 m/s²` ($R^2 = 0.9999$) | Linear airspeed climb profile across the 80-second fixed-wing UAV flight window |
-| **Monte Carlo Drag Polar** | $(L/D)_{\max}$ (Mean ± SD) | `14.99 ± 0.80` ($C_{L,\text{opt}} = 0.73$) | Parasitic drag $C_{D0}$ (`-0.851`) impacts efficiency 1.6x more than Oswald efficiency $e$ (`+0.523`) |
-| **Modal FFT (1st Bending)** | Natural Freq / Damping | `14.50 Hz` ($\zeta = 0.0047$) | Isolated primary wing-spar bending peak (`0.124 g`) with `-3 dB` bandwidth of `0.136 Hz` |
-| **Modal FFT (1st Torsion)** | Natural Freq / Damping | `38.20 Hz` ($\zeta = 0.0027$) | Separated torsional mode (`0.021 g`) cleanly from the steady `62.0 Hz` propulsion harmonic |
+| **Telemetry Cleanup** | Outliers Removed | 5 of 80 samples (`1.0 Hz`) | The Hampel MAD filter caught pitot-static and barometric spikes in `flight_telemetry_log.csv` without flattening the climb trend. |
+| **Airspeed Regression** | Acceleration / Fit | `0.1591 m/s²` ($R^2 = 0.9999$) | Pretty steady linear climb across the 80-second fixed-wing UAV log. |
+| **Monte Carlo Drag Polar** | $(L/D)_{\max}$ (Mean ± SD) | `15.138 ± 0.820` ($C_{L,\text{opt}} = 0.724$) | Zero-lift drag $C_{D0}$ (`-0.856`) affects efficiency 1.69x more than Oswald efficiency $e$ (`+0.507`). |
+| **FFT (1st Bending)** | Natural Freq / Damping | `14.50 Hz` ($\zeta = 0.0047$) | Picks up the main wing-spar bending peak (`0.124 g`) with a `-3 dB` bandwidth of `0.136 Hz`. |
+| **FFT (1st Torsion)** | Natural Freq / Damping | `38.20 Hz` ($\zeta = 0.0027$) | Separates the torsional mode (`0.021 g`) cleanly from the steady `62.0 Hz` propulsion harmonic. |
 
+## What Stood Out
 
-### Key Report
----
+- **Hampel filtering beats a plain moving average for glitches:** A normal moving average just smears big sensor spikes into neighboring points. Pairing the sliding Hampel MAD filter with `pchip` interpolation removed those jumps while keeping the real velocity slope intact.
+- **Surface drag matters more than span efficiency here:** Across the 10,000 Monte Carlo runs, scatter in zero-lift drag ($C_{D0}$) drove a lot more variation in $(L/D)_{\max}$ than Oswald efficiency ($e$), which is a good reminder of how much surface smoothness matters on small airframes.
+- **Windowing helps catch lightly damped peaks:** Using a Hann window with amplitude correction and linear `-3 dB` interpolation made it possible to estimate damping ($\zeta$) on the bending and torsion modes even with a stronger continuous motor frequency nearby.
+- **Runs anywhere without toolboxes:** Splitting the code into the `+aero` folder and standalone scripts kept everything working in both desktop MATLAB and MATLAB Online with no paid add-ons.
 
-- **Robust Statistics Outperform Mean-Based Filtering on Sensor Glitches:** Standard moving averages smear large pitot-static spikes across neighboring timestamps. Combining a sliding Hampel Median Absolute Deviation (MAD) filter with shape-preserving cubic interpolation (`pchip`) eliminated artificial telemetry jumps while preserving true velocity gradients.
-- **Surface Finish Controls Aerodynamic Efficiency More Than Span Efficiency:** Standardized sensitivity regression across 10,000 Monte Carlo trials showed that manufacturing scatter in zero-lift drag ($C_{D0}$) drives substantially more variance in $(L/D)_{\max}$ than variations in Oswald span efficiency ($e$), highlighting why surface smoothness is critical in small-scale airframe fabrication.
-- **Spectral Leakage Masks Lightly Damped Structural Modes Without Windowing:** Applying a Hann window with coherent amplitude correction and linear `-3 dB` half-power interpolation allowed accurate damping ratio ($\zeta$) estimation for transient bending and torsion modes even in the presence of a stronger continuous propulsion frequency.
-- **Zero-Dependency Modular Design:** Structuring the codebase into object-oriented `+aero` namespace packages and standalone scripts made the pipeline portable across both desktop MATLAB and MATLAB Online without requiring paid add-on toolboxes.
+## References
 
+1. **Anderson, J. D.** *Introduction to Flight* (8th ed.). McGraw-Hill Education. : ISA troposphere equations, parabolic drag polar ($C_D = C_{D0} + C_L^2 / \pi e AR$), and max $L/D$ derivation.
+2. **Rao, S. S.** *Mechanical Vibrations* (6th ed.). Pearson. : Single-degree-of-freedom resonance and half-power ($-3\text{ dB}$) bandwidth damping ($\zeta = \Delta f / 2f_n$).
+3. **Hampel, F. R.** (1974). "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association*, 69(346), 383-393. : MAD scale estimator ($\sigma_{\text{MAD}} = 1.4826 \cdot \text{MAD}$) used for outlier detection.
+4. **Jarque, C. M., & Bera, A. K.** (1987). "A Test for Normality of Observations and Regression Residuals." *International Statistical Review*, 55(2), 163-172. : Skewness-kurtosis normality test used in `StatisticalReporter.m`.
 
-### References 
----
-
-1. **Anderson, J. D.** *Introduction to Flight* (8th ed.). McGraw-Hill Education. — International Standard Atmosphere (ISA) troposphere relations, parabolic drag polar formulation ($C_D = C_{D0} + C_L^2 / \pi e AR$), and maximum lift-to-drag ratio derivation.
-2. **Rao, S. S.** *Mechanical Vibrations* (6th ed.). Pearson. — Single-degree-of-freedom structural resonance and half-power ($-3\text{ dB}$) bandwidth damping ratio estimation ($\zeta = \Delta f / 2f_n$).
-3. **Hampel, F. R.** (1974). "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association*, 69(346), 383–393. — Median Absolute Deviation (MAD) scale estimator ($\sigma_{\text{MAD}} = 1.4826 \cdot \text{MAD}$) for sliding-window outlier rejection.
-4. **Jarque, C. M., & Bera, A. K.** (1987). "A Test for Normality of Observations and Regression Residuals." *International Statistical Review*, 55(2), 163–172. — Skewness-kurtosis omnibus test statistic used in `StatisticalReporter.m`.
-
-### License
----
+## License
 
 [MIT](LICENSE)
