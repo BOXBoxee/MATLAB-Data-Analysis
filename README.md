@@ -1,4 +1,4 @@
-# MATLAB Aeronautical Data Analysis
+# MATLAB Analysis
 
 ![MATLAB](https://img.shields.io/badge/MATLAB-R2023b%2B-0076A8?style=for-the-badge&logo=mathworks&logoColor=white)
 ![Domain](https://img.shields.io/badge/Domain-Aeronautical_Engineering-1F4E78?style=for-the-badge)
