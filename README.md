@@ -1,7 +1,6 @@
 # MATLAB Analysis
 
 ![MATLAB](https://img.shields.io/badge/MATLAB-R2023b%2B-0076A8?style=for-the-badge&logo=mathworks&logoColor=white)
-![Domain](https://img.shields.io/badge/Domain-Aeronautical_Engineering-1F4E78?style=for-the-badge)
 ![Focus](https://img.shields.io/badge/Focus-Statistical_Analysis_%26_DSP-2E7D32?style=for-the-badge)
 
 I put this MATLAB project together to practice statistics, signal cleanup, Monte Carlo simulation, and vibration FFT analysis on aeronautical data while learning MATLAB. Everything runs with base MATLAB only, so no extra paid toolboxes are needed.
